@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Routeway — Settings</title>
+<link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="page-head">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M2 9C2 9 4.5 9 6 9C7.5 9 7.5 4 9 4C10.5 4 10.5 14 12 14C13.5 14 16 14 16 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <h1>Routeway settings</h1>
+    </header>
+
+    <section class="card">
+      <h2>Local Xray-core ports</h2>
+      <p class="card-desc">
+        Routeway doesn't speak VLESS/VMess itself — no browser extension can.
+        It generates config for, and switches the browser's proxy to, a copy of
+        <strong>Xray-core</strong> running on your own machine. Set the ports your
+        local Xray-core instance listens on below; they must match its config file.
+      </p>
+
+      <div class="field-row">
+        <label for="socksPort">SOCKS5 port</label>
+        <input id="socksPort" type="number" min="1" max="65535" />
+      </div>
+      <div class="field-row">
+        <label for="httpPort">HTTP port</label>
+        <input id="httpPort" type="number" min="1" max="65535" />
+      </div>
+
+      <button id="saveBtn" class="primary-btn">Save</button>
+      <span id="savedTag" class="saved-tag" hidden>Saved</span>
+    </section>
+
+    <section class="card">
+      <h2>One-time setup</h2>
+      <ol class="steps">
+        <li>
+          Install <strong>Xray-core</strong> (or the Xray-knot / v2rayN/v2rayA GUI wrapper)
+          on the same machine as your browser.
+          <a href="https://github.com/XTLS/Xray-core" target="_blank" rel="noopener">github.com/XTLS/Xray-core</a>
+        </li>
+        <li>
+          In Routeway's popup, paste a <code>vless://</code> or <code>vmess://</code> share
+          link and click the <strong>+</strong> button to import it.
+        </li>
+        <li>
+          Open the profile and click <strong>Copy Xray config</strong>. Save it as
+          <code>config.json</code> and run:
+          <pre>xray run -c config.json</pre>
+        </li>
+        <li>
+          Back in the popup, select the profile and click <strong>Connect</strong>.
+          Routeway points your browser's proxy at <code>127.0.0.1</code> on the SOCKS5
+          port above — Xray-core handles the actual VLESS/VMess connection to your server.
+        </li>
+      </ol>
+    </section>
+
+    <section class="card muted-card">
+      <h2>Why not fully built-in?</h2>
+      <p class="card-desc">
+        Browser extensions run in a sandbox that has no access to raw TCP or UDP sockets —
+        only <code>fetch</code> and the proxy-selection API. VLESS and VMess require opening
+        real sockets and performing protocol-level framing/encryption that only a native
+        process like Xray-core can do. Routeway's job is config generation and one-click
+        proxy switching; Xray-core's job is the tunnel itself.
+      </p>
+    </section>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
